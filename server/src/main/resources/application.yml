@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: flash-sale-system
+    
+  # Database Configuration for your JPA Entities (Users, Orders, Payments, Products, Inventory)
+  datasource:
+    url: jdbc:mysql://localhost:3306/flashsale_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: mydatabase
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    
+  jpa:
+    hibernate:
+      # Use "update" for dev, switch to "validate" in production
+      ddl-auto: update 
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        
+  # Redis Configuration for your QueueManager, RateLimiter, and Inventory caching
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # password: redis_password_here
+
+# Custom Application Properties (Mapped to JwtConfig.java)
+app:
+  jwt:
+    # 256-bit secret key used by AuthService to sign tokens
+    secret: "flashSaleSuperSecretKeyThatShouldBeStoredInVaultAndNotHereForProductionUse"
+    expiration-ms: 86400000 # 24 Hours

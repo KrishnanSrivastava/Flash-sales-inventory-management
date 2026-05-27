@@ -1,0 +1,60 @@
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: flashsale-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: flashsale_db
+      MYSQL_USER: flashsale_user
+      MYSQL_PASSWORD: flashsale_password
+      MYSQL_ROOT_PASSWORD: root_super_secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+    networks:
+      - flashsale-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: flashsale-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning --maxmemory 500mb --maxmemory-policy allkeys-lru
+    networks:
+      - flashsale-network
+
+  backend:
+    build: ./server
+    container_name: flashsale-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+
+      # MySQL
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/flashsale_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=flashsale_user
+      - SPRING_DATASOURCE_PASSWORD=flashsale_password
+
+      # Redis
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+
+    depends_on:
+      - mysql-db
+      - redis
+
+    networks:
+      - flashsale-network
+
+volumes:
+  mysql_data:
+
+networks:
+  flashsale-network:
+    driver: bridge
